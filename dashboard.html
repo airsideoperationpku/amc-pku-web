@@ -307,6 +307,48 @@
             border-radius: 999px;
             transition: width .4s ease;
         }
+
+        /* ==========================================
+           TAB PILIHAN: DASHBOARD / LAPORAN WA (ICON BADGE)
+        ========================================== */
+        .wa-tabbar {
+            display: inline-flex;
+            gap: 6px;
+            padding: 5px;
+            background: #fff;
+            border: 1px solid #e3e8f0;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .wa-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 20px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #6c757d;
+            font-weight: 600;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+        .wa-tab i { font-size: 1.15rem; }
+        .wa-tab:hover { color: #1e3c72; background: #f0f3f8; }
+        .wa-tab.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(30,60,114,.35);
+        }
+        .wa-tab.wa-tab-wa.active {
+            background: linear-gradient(135deg, #128C7E 0%, #25D366 100%);
+            box-shadow: 0 4px 12px rgba(37,211,102,.4);
+        }
+        @media (max-width: 575.98px) {
+            .wa-tabbar { display: flex; width: 100%; }
+            .wa-tab { flex: 1 1 0; justify-content: center; padding: 9px 10px; font-size: .82rem; }
+        }
     </style>
 <style>
 /* ==========================================
@@ -419,7 +461,7 @@
 
         <ul class="list-unstyled components">
             <li>
-                <a href="#" onclick="showHome(); setActiveMenu(this); return false;" class="active">
+                <a href="#" id="navDashboard" onclick="showHome(); setActiveMenu(this); return false;" class="active">
                     <i class="bi bi-house"></i> <span class="nav-text">Dashboard</span>
                 </a>
             </li>
@@ -501,6 +543,17 @@
 
     <!-- Page Content -->
     <div id="content">
+        <!-- ===== TAB PILIHAN: DASHBOARD / LAPORAN WA ===== -->
+        <div class="wa-tabbar no-print mb-4" role="group" aria-label="Pilihan Halaman">
+            <button type="button" id="tabDashboard" class="wa-tab active" onclick="showHome()" title="Halaman Dashboard">
+                <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+            </button>
+            <button type="button" id="tabLaporanWA" class="wa-tab wa-tab-wa" onclick="showLaporanWA()" title="Halaman Laporan WhatsApp">
+                <i class="bi bi-whatsapp"></i> <span>Laporan WA</span>
+            </button>
+        </div>
+
+        <div id="dashboardView">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
             <div>
                 <h3 class="text-primary fw-bold mb-1"><i class="bi bi-speedometer2"></i> Dashboard Aviobridge</h3>
@@ -792,6 +845,55 @@
                             </table>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+        </div><!-- /#dashboardView -->
+
+        <!-- ===== VIEW: LAPORAN WA ===== -->
+        <div id="laporanWAView" class="hidden">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h3 class="text-primary fw-bold mb-1"><i class="bi bi-whatsapp"></i> Laporan WA</h3>
+                    <p class="text-muted mb-0">Laporan Logbook dan Checklist AMC</p>
+                </div>
+                <button class="btn btn-outline-secondary" onclick="showHome(); setActiveMenu(document.getElementById('navDashboard')); return false;">
+                    <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
+                </button>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="small fw-bold">Tanggal Laporan</label>
+                            <input type="date" id="waReportDate" class="form-control">
+                        </div>
+                        <div class="col-md-8 d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" onclick="generateWALaporan()">
+                                <i class="bi bi-magic"></i> Generate Laporan
+                            </button>
+                            <button class="btn btn-success" onclick="copyWALaporan()">
+                                <i class="bi bi-clipboard-check"></i> Copy Teks
+                            </button>
+                            <button class="btn btn-outline-success" onclick="sendWA()">
+                                <i class="bi bi-whatsapp"></i> Kirim via WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-2">
+                        <i class="bi bi-info-circle"></i> Laporan menggabungkan: (1) Daily Checklist, (2) Status Garbarata, (3) Logbook Harian, dan (4) Rekapitulasi penggunaan Garbarata. Default tanggal = <strong>hari ini</strong>; rekapitulasi penggunaan garbarata otomatis memakai data <strong>hari sebelumnya</strong>. Personil Dinas di-Collect sesuai <strong>jam dinas yang aktif saat laporan digenerate</strong> (mis. generate 09.00 WIB → hanya shift yang sedang berjalan) dan diurutkan berdasarkan jabatan (Supervisor → Officer → Junior Officer → Staff).
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 text-primary fw-bold"><i class="bi bi-file-earmark-text"></i> Pratinjau Laporan WA</h6>
+                    <span class="badge bg-secondary" id="waCharCount">0 karakter</span>
+                </div>
+                <div class="card-body">
+                    <textarea id="waOutput" class="form-control font-monospace" rows="22" oninput="updateWaCharCount()" placeholder="Klik 'Generate Laporan' untuk membuat teks laporan..."></textarea>
                 </div>
             </div>
         </div>
@@ -1346,6 +1448,356 @@
                 </tr>
             `;
         });
+    }
+
+    // ===== VIEW: DASHBOARD vs LAPORAN WA =====
+    function showHome() {
+        const dv = document.getElementById('dashboardView');
+        const wv = document.getElementById('laporanWAView');
+        if (dv) dv.classList.remove('hidden');
+        if (wv) wv.classList.add('hidden');
+        const td = document.getElementById('tabDashboard');
+        const tw = document.getElementById('tabLaporanWA');
+        if (td) td.classList.add('active');
+        if (tw) tw.classList.remove('active');
+        // Sidebar: di halaman ini hanya ada menu Dashboard
+        setActiveMenu(document.getElementById('navDashboard'));
+    }
+
+    function showLaporanWA() {
+        const dv = document.getElementById('dashboardView');
+        const wv = document.getElementById('laporanWAView');
+        if (dv) dv.classList.add('hidden');
+        if (wv) wv.classList.remove('hidden');
+        const td = document.getElementById('tabDashboard');
+        const tw = document.getElementById('tabLaporanWA');
+        if (td) td.classList.remove('active');
+        if (tw) tw.classList.add('active');
+        setActiveMenu(document.getElementById('navDashboard'));
+        // Default tanggal laporan = HARI INI.
+        // Catatan: rekapitulasi penggunaan garbarata otomatis memakai data hari sebelumnya.
+        const input = document.getElementById('waReportDate');
+        if (input && !input.value) input.value = localDateString();
+    }
+
+    function setActiveMenu(element) {
+        document.querySelectorAll('#sidebar ul li a').forEach(link => link.classList.remove('active'));
+        if (element) element.classList.add('active');
+    }
+
+    // Format nama stand/garbarata -> "Garbarata D05"
+    function formatGarbarataName(stand) {
+        if (!stand) return '-';
+        const clean = String(stand).replace(/[\.\s\-]/g, '').toUpperCase();
+        const m = clean.match(/^D0*(\d+)/);
+        if (m) return 'Garbarata D' + String(parseInt(m[1], 10)).padStart(2, '0');
+        return 'Garbarata ' + clean;
+    }
+
+    function fmtJam(waktu) { return String(waktu || '').replace(':', '.'); }
+
+    function formatDateIDLong(dateStr) {
+        if (!dateStr) return '-';
+        const d = new Date(dateStr + 'T00:00:00');
+        return isNaN(d) ? dateStr : d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // Status dinas yang BUKAN dinas kerja (tidak dihitung sebagai "berdinas")
+    const NON_WORK_DINAS = ['Libur', 'Cuti', 'SPJ', 'DIK', 'RFS'];
+
+    // Konversi "HH:MM" (atau "HH.MM") -> total menit. Return null jika format tidak valid.
+    function hmToMinutes(hm) {
+        const m = String(hm || '').match(/(\d{1,2})[:.](\d{2})/);
+        if (!m) return null;
+        return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+
+    // Peringkat jabatan (semakin kecil = semakin atas):
+    // Supervisor(0) > Officer(1) > Junior Officer(2) > Staff(3) > lainnya(4)
+    // CATATAN: cek "Junior Officer" SEBELUM "Officer" karena "Junior Officer" mengandung kata "Officer".
+    function jabatanRank(jabatan) {
+        const j = String(jabatan || '').toLowerCase();
+        if (j.includes('supervisor')) return 0;
+        if (j.includes('junior officer')) return 2;
+        if (j.includes('officer')) return 1;
+        if (j.includes('staff')) return 3;
+        return 4;
+    }
+
+    // Cek apakah waktu (dalam menit) berada di dalam rentang jam dinas sebuah shift.
+    // Mendukung shift lintas tengah malam (mis. Malam 20:00 - 08:00).
+    // Jika shift tidak memiliki jam dinas, dianggap aktif (fallback).
+    function isTimeInShift(nowMin, shiftTimes, shift) {
+        const t = (shiftTimes && shiftTimes[shift]) || (DEFAULT_DINAS_TIMES[shift] || null);
+        if (!t) return true; // shift tanpa definisi jam -> anggap aktif
+        const start = hmToMinutes(t.start);
+        const end = hmToMinutes(t.end);
+        if (start === null || end === null) return true;
+        if (start === end) return true; // dianggap 24 jam
+        if (start < end) {
+            return nowMin >= start && nowMin < end;   // normal, mis. 08:00 - 20:00
+        }
+        return nowMin >= start || nowMin < end;       // lintas malam, mis. 20:00 - 08:00
+    }
+
+    // Ambil daftar personil yang BERDINAS pada tanggal tertentu dari jadwal_dinas
+    // (prioritas jadwal berstatus "Final"). Dinas kerja = shift yang bukan Libur/Cuti/SPJ/DIK/RFS.
+    //
+    // nowMin (opsional): waktu generate laporan dalam menit. Jika diisi, hanya personil yang
+    // jam dinasnya AKTIF pada waktu tersebut yang di-Collect. Contoh: digenerate 09.00 WIB
+    // -> hanya shift Pagi (08.00-20.00) yang aktif, shift Malam tidak ikut.
+    async function fetchDinasOnDate(tanggal, nowMin) {
+        if (!tanggal) return [];
+        try {
+            const d = new Date(tanggal + 'T00:00:00');
+            if (isNaN(d)) return [];
+            const bulan = d.getMonth() + 1;
+            const tahun = d.getFullYear();
+            const day = String(d.getDate());
+
+            const jadwal = await fetchJadwalDinasFor(bulan, tahun);
+            if (!jadwal) return [];
+
+            // Waktu generate laporan (menit). Default = jam sekarang (WIB lokal perangkat).
+            if (typeof nowMin !== 'number' || isNaN(nowMin)) {
+                const now = new Date();
+                nowMin = now.getHours() * 60 + now.getMinutes();
+            }
+            const shiftTimes = jadwal.shift_times || {};
+
+            const personilList = jadwal.personil || [];
+            const dataDinas = jadwal.data_dinas || {};
+            const onDuty = [];
+            personilList.forEach(p => {
+                const row = dataDinas[p.id];
+                if (!row) return;
+                const shift = row[day] || '';
+                if (!shift) return;
+                if (NON_WORK_DINAS.indexOf(shift) !== -1) return;
+                // Hanya ambil personil yang jam dinasnya aktif pada waktu generate laporan
+                if (!isTimeInShift(nowMin, shiftTimes, shift)) return;
+                onDuty.push({ nama: p.nama, jabatan: p.jabatan || '', shift: shift });
+            });
+            // Urutkan berdasarkan peringkat jabatan (Supervisor > Officer > Junior Officer > Staff), lalu nama
+            onDuty.sort((a, b) => {
+                const ra = jabatanRank(a.jabatan), rb = jabatanRank(b.jabatan);
+                if (ra !== rb) return ra - rb;
+                return String(a.nama).localeCompare(String(b.nama));
+            });
+            return onDuty;
+        } catch (e) {
+            console.error('fetchDinasOnDate error:', e);
+            return [];
+        }
+    }
+
+    // Bangun blok teks "Personil Dinas" (dikelompokkan per shift/jam dinas).
+    // Nama di dalam setiap shift diurutkan berdasarkan peringkat jabatan.
+    function buildDinasSection(onDuty) {
+        if (!onDuty || onDuty.length === 0) {
+            return 'Personil Dinas: - (tidak ada personil yang dinas pada jam generate laporan ini)';
+        }
+        const byShift = {};
+        onDuty.forEach(p => {
+            const s = p.shift || 'Dinas';
+            if (!byShift[s]) byShift[s] = [];
+            byShift[s].push(p);
+        });
+        const lines = ['Personil Dinas:'];
+        Object.keys(byShift).forEach(s => {
+            // Urutkan nama berdasarkan peringkat jabatan (Supervisor > Officer > Junior Officer > Staff)
+            const names = byShift[s]
+                .slice()
+                .sort((a, b) => {
+                    const ra = jabatanRank(a.jabatan), rb = jabatanRank(b.jabatan);
+                    if (ra !== rb) return ra - rb;
+                    return String(a.nama).localeCompare(String(b.nama));
+                })
+                .map(p => p.nama);
+            lines.push(`• ${s}: ${names.join(', ')}`);
+        });
+        return lines.join('\n');
+    }
+
+    // --- SECTION 1: DAILY CHECKLIST (dari checklist_fasilitas) ---
+    function buildChecklistSection(records) {
+        if (!records || records.length === 0) return 'Tidak ada data daily checklist pada tanggal ini.';
+        const sorted = [...records].sort((a, b) => String(a.waktu || '').localeCompare(String(b.waktu || '')));
+        const lines = [];
+        sorted.forEach(rec => {
+            const items = Array.isArray(rec.data_pemeriksaan) ? rec.data_pemeriksaan : [];
+            const bad = items.filter(it => it.status === 'C' || it.status === 'D');
+            const jam = fmtJam(rec.waktu);
+            if (bad.length === 0) {
+                lines.push(`• Pukul ${jam} WIB: Daily Checklist Item Kondisi Baik.`);
+            } else {
+                const parts = bad.map(it => `item ${it.itemName} dalam kondisi ${it.status}${it.note && it.note !== '-' ? ' (' + it.note + ')' : ''}`);
+                lines.push(`• Pukul ${jam} WIB: Daily Checklist item dalam kondisi baik kecuali ${parts.join(', ')}.`);
+            }
+        });
+        return lines.join('\n');
+    }
+
+    // --- SECTION 2: CHECKLIST GARBARATA (dari aviobridge_checklist) ---
+    function buildAvioChecklistSection(records) {
+        if (!records || records.length === 0) return 'Tidak ada data checklist garbarata pada tanggal ini.';
+        const sorted = [...records].sort((a, b) => {
+            const c = String(a.waktu || '').localeCompare(String(b.waktu || ''));
+            return c !== 0 ? c : String(a.parking_stand || '').localeCompare(String(b.parking_stand || ''));
+        });
+        const lines = [];
+        sorted.forEach(rec => {
+            const name = formatGarbarataName(rec.parking_stand);
+            const kondisi = rec.kondisi_utama || '-';
+            const ket = rec.keterangan && String(rec.keterangan).trim() ? ' (' + String(rec.keterangan).trim() + ')' : '';
+            lines.push(kondisi === 'Unserviceable' ? `• ${name}: Unserviceable${ket}.` : `• ${name}: ${kondisi}.`);
+        });
+        return lines.join('\n');
+    }
+
+    // --- SECTION 3: LOGBOOK HARIAN (dari logbook_daily) ---
+    function buildLogbookSection(records) {
+        if (!records || records.length === 0) return 'Tidak ada data logbook harian pada tanggal ini.';
+        const sorted = [...records].sort((a, b) => String(a.waktu || '').localeCompare(String(b.waktu || '')));
+        const lines = [];
+        sorted.forEach(rec => {
+            lines.push(`• Pukul ${fmtJam(rec.waktu)} WIB (${rec.area || '-'}): ${String(rec.keterangan || '-').trim()}`);
+        });
+        return lines.join('\n');
+    }
+
+    // --- SECTION 4: REKAP PENGGUNAAN GARBARATA (dari aviobridge_log) ---
+    function buildAvioLogRecapSection(records) {
+        if (!records || records.length === 0) return 'Tidak ada data penggunaan garbarata pada tanggal ini.';
+        const byStand = {};
+        records.forEach(rec => {
+            const key = formatGarbarataName(rec.parking_stand);
+            if (!byStand[key]) byStand[key] = { total: 0, dom: 0, intl: 0 };
+            byStand[key].total++;
+            const di = String(rec.dom_intl || '').toUpperCase();
+            if (di.includes('INTL') || di.includes('INTER')) byStand[key].intl++;
+            else byStand[key].dom++;
+        });
+        const keys = Object.keys(byStand).sort();
+        let gt = 0, gd = 0, gi = 0;
+        const lines = [];
+        keys.forEach(k => {
+            const s = byStand[k];
+            gt += s.total; gd += s.dom; gi += s.intl;
+            lines.push(`• ${k}: ${s.total} kali (Domestik: ${s.dom}, Internasional: ${s.intl})`);
+        });
+        lines.push(`Total penggunaan: ${gt} kali (Domestik: ${gd}, Internasional: ${gi})`);
+        return lines.join('\n');
+    }
+
+    // --- ORKESTRATOR: SUSUN TEKS LAPORAN WA LENGKAP (4 BAGIAN) ---
+    async function generateWALaporan() {
+        const dateInput = document.getElementById('waReportDate');
+        const output = document.getElementById('waOutput');
+        const tanggal = dateInput ? dateInput.value : '';
+        if (!tanggal) {
+            alert('Pilih tanggal laporan terlebih dahulu.');
+            return;
+        }
+
+        if (output) { output.value = 'Menghasilkan laporan...'; }
+        updateWaCharCount();
+
+        // Rekapitulasi penggunaan garbarata memakai data HARI SEBELUMNYA dari tanggal laporan
+        const recapDate = addDaysLocal(tanggal, -1);
+
+        // Waktu generate laporan (WIB lokal perangkat) -> untuk menyaring personil berdinas
+        // sesuai jam dinas yang sedang aktif (mis. generate 09.00 -> hanya shift yang berjalan).
+        const _now = new Date();
+        const nowMin = _now.getHours() * 60 + _now.getMinutes();
+
+        try {
+            const sb = window.supabaseClient;
+            if (!sb) { alert('Supabase belum siap. Muat ulang halaman.'); return; }
+
+            // Ambil sumber data secara paralel untuk tanggal terpilih.
+            // Catatan: aviobridge_log (rekapitulasi garbarata) memakai recapDate = hari sebelumnya.
+            const [checklistRes, avioChecklistRes, logbookRes, avioLogRes, dinasOnDate] = await Promise.all([
+                sb.from('checklist_fasilitas').select('*').eq('tanggal', tanggal).order('waktu', { ascending: true }),
+                sb.from('aviobridge_checklist').select('*').eq('tanggal', tanggal).order('waktu', { ascending: true }),
+                sb.from('logbook_daily').select('*').eq('tanggal', tanggal).order('waktu', { ascending: true }),
+                sb.from('aviobridge_log').select('*').eq('tanggal', recapDate).order('block_time', { ascending: true }),
+                fetchDinasOnDate(tanggal, nowMin)
+            ]);
+
+            if (checklistRes.error) throw checklistRes.error;
+            if (avioChecklistRes.error) throw avioChecklistRes.error;
+            if (logbookRes.error) throw logbookRes.error;
+            if (avioLogRes.error) throw avioLogRes.error;
+
+            const tanggalIndo = formatDateIDLong(tanggal);
+
+            const lines = [];
+            lines.push('*LAPORAN LOGBOOK DAN CHECKLIST AMC*');
+            lines.push(`Tanggal: ${tanggalIndo}`);
+            lines.push(buildDinasSection(dinasOnDate));
+            lines.push('');
+            lines.push('*1. DAILY CHECKLIST*');
+            lines.push(buildChecklistSection(checklistRes.data || []));
+            lines.push('');
+            lines.push('*2. STATUS CHECKLIST GARBARATA*');
+            lines.push(buildAvioChecklistSection(avioChecklistRes.data || []));
+            lines.push('');
+            lines.push('*3. LOGBOOK HARIAN*');
+            lines.push(buildLogbookSection(logbookRes.data || []));
+            lines.push('');
+            lines.push(`*4. REKAPITULASI PENGGUNAAN GARBARATA* (${formatDateIDLong(recapDate)})`);
+            lines.push(buildAvioLogRecapSection(avioLogRes.data || []));
+
+            if (output) output.value = lines.join('\n');
+            updateWaCharCount();
+        } catch (err) {
+            console.error('generateWALaporan error:', err);
+            if (output) output.value = '';
+            updateWaCharCount();
+            alert('Gagal membuat laporan: ' + (err.message || err));
+        }
+    }
+
+    // --- SALIN TEKS LAPORAN KE CLIPBOARD ---
+    function copyWALaporan() {
+        const output = document.getElementById('waOutput');
+        if (!output || !output.value.trim()) {
+            alert('Belum ada laporan untuk disalin. Klik "Generate Laporan" terlebih dahulu.');
+            return;
+        }
+        const text = output.value;
+        const done = () => alert('Teks laporan berhasil disalin!');
+        const fallback = () => {
+            output.focus();
+            output.select();
+            output.setSelectionRange(0, 999999);
+            try { document.execCommand('copy'); done(); }
+            catch (e) { alert('Gagal menyalin otomatis. Silakan salin manual dari kotak pratinjau.'); }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    // --- KIRIM TEKS LAPORAN VIA WHATSAPP ---
+    function sendWA() {
+        const output = document.getElementById('waOutput');
+        if (!output || !output.value.trim()) {
+            alert('Belum ada laporan untuk dikirim. Klik "Generate Laporan" terlebih dahulu.');
+            return;
+        }
+        const text = encodeURIComponent(output.value);
+        window.open('https://wa.me/?text=' + text, '_blank');
+    }
+
+    // --- PERBARUI HITUNGAN KARAKTER PRATINJAU ---
+    function updateWaCharCount() {
+        const output = document.getElementById('waOutput');
+        const badge = document.getElementById('waCharCount');
+        if (output && badge) badge.innerText = output.value.length + ' karakter';
     }
 
     // --- SIDEBAR TOGGLE (DINAMIS) ---

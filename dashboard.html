@@ -1540,6 +1540,18 @@
         return nowMin >= start || nowMin < end;       // lintas malam, mis. 20:00 - 08:00
     }
 
+    // Tentukan shift saat ini (Pagi/Malam) berdasarkan waktu generate laporan (menit).
+    // Pagi: 08:00 s/d 20:00; selainnya dianggap Malam (20:00 s/d 08:00 hari berikutnya).
+    function getCurrentShift(nowMin) {
+        const pagi = DEFAULT_DINAS_TIMES['Pagi'];
+        const pagiStart = hmToMinutes(pagi.start);
+        const pagiEnd = hmToMinutes(pagi.end);
+        if (pagiStart !== null && pagiEnd !== null && nowMin >= pagiStart && nowMin < pagiEnd) {
+            return 'Pagi';
+        }
+        return 'Malam';
+    }
+
     // Ambil daftar personil yang BERDINAS pada tanggal tertentu dari jadwal_dinas
     // (prioritas jadwal berstatus "Final"). Dinas kerja = shift yang bukan Libur/Cuti/SPJ/DIK/RFS.
     //
@@ -1703,13 +1715,16 @@
         if (output) { output.value = 'Menghasilkan laporan...'; }
         updateWaCharCount();
 
-        // Rekapitulasi penggunaan garbarata memakai data HARI SEBELUMNYA dari tanggal laporan
-        const recapDate = addDaysLocal(tanggal, -1);
-
         // Waktu generate laporan (WIB lokal perangkat) -> untuk menyaring personil berdinas
         // sesuai jam dinas yang sedang aktif (mis. generate 09.00 -> hanya shift yang berjalan).
         const _now = new Date();
         const nowMin = _now.getHours() * 60 + _now.getMinutes();
+
+        // Rekapitulasi penggunaan garbarata:
+        // - Shift Pagi  -> gunakan data hari sebelumnya
+        // - Shift Malam -> gunakan data hari ini (tanggal laporan)
+        const currentShift = getCurrentShift(nowMin);
+        const recapDate = currentShift === 'Pagi' ? addDaysLocal(tanggal, -1) : tanggal;
 
         try {
             const sb = window.supabaseClient;
@@ -1746,7 +1761,7 @@
             lines.push('*3. LOGBOOK HARIAN*');
             lines.push(buildLogbookSection(logbookRes.data || []));
             lines.push('');
-            lines.push(`*4. REKAPITULASI PENGGUNAAN GARBARATA* (${formatDateIDLong(recapDate)})`);
+            lines.push(`*4. REKAPITULASI PENGGUNAAN GARBARATA* (${formatDateIDLong(recapDate)}${currentShift === 'Pagi' ? ' — data hari sebelumnya (shift Pagi)' : ' — data hari ini (shift Malam)'}`);
             lines.push(buildAvioLogRecapSection(avioLogRes.data || []));
 
             if (output) output.value = lines.join('\n');
